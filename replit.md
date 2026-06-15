@@ -1,44 +1,61 @@
-# [Project name]
+# Manga2Video
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+تطبيق لتحويل فصول المانغا إلى فيديو احترافي بتعليق صوتي عربي باستخدام Gemini AI.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/manga-app run dev` — run the frontend (port 18605)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pip install -r requirements.txt` — install Python dependencies
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
+- Frontend: React + Vite + Tailwind CSS (dark Arabic RTL theme)
+- Python: gemini-webapi, edge-tts, Pillow, gallery-dl, BeautifulSoup4
+- Validation: Zod, drizzle-zod
 - API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — API contract source of truth
+- `artifacts/api-server/src/routes/manga.ts` — Manga API routes
+- `artifacts/api-server/manga_scraper_utils.py` — Manga search & download
+- `artifacts/api-server/manga_analyzer.py` — Gemini AI analysis
+- `artifacts/api-server/manga_script_generator.py` — Script generation
+- `artifacts/api-server/manga_video_generator.py` — Video generation with Arabic TTS
+- `artifacts/manga-app/src/pages/home.tsx` — Main UI (5-step workflow)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Python scripts are spawned by Express as child processes (stdin/stdout JSON protocol)
+- Base64 is used for image transfer between frontend, Node.js, and Python
+- No database needed — stateless request/response flow
+- Gemini credentials are server-side env vars (GEMINI_PSID, GEMINI_PSIDTS)
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Search manga by title or paste chapter URL directly
+- Download chapter images automatically via gallery-dl
+- AI analysis using Gemini (Arabic summary)
+- Generate dramatic Arabic narration script
+- Produce MP4 video with Arabic voice (edge-tts)
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Arabic RTL UI
+- Dark cinematic theme (deep purples + blacks)
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `aio-webtoon-downloader` package doesn't exist on PyPI — removed from requirements.txt
+- Video generation can take 15-20 minutes — long timeouts are set on the routes
+- Images are passed as base64 in request body — limit set to 150mb
+- GEMINI_PSID and GEMINI_PSIDTS must be set as secrets for AI features to work
 
 ## Pointers
 

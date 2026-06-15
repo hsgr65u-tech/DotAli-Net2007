@@ -1,0 +1,8 @@
+gemini-webapi
+edge-tts
+pillow
+arabic-reshaper
+python-bidi
+gallery-dl
+requests
+beautifulsoup4

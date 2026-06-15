@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: manga
+    description: Manga scraping and video generation
 paths:
   /healthz:
     get:
@@ -24,6 +25,127 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /manga/search:
+    post:
+      operationId: searchManga
+      tags: [manga]
+      summary: Search manga by title
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MangaSearchInput"
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MangaResult"
+
+  /manga/chapters:
+    post:
+      operationId: getMangaChapters
+      tags: [manga]
+      summary: Get chapters list for a manga URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MangaUrlInput"
+      responses:
+        "200":
+          description: Chapter list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MangaChapter"
+
+  /manga/download:
+    post:
+      operationId: downloadMangaChapter
+      tags: [manga]
+      summary: Download images from a chapter URL as base64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MangaUrlInput"
+      responses:
+        "200":
+          description: Chapter images as base64 list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /manga/analyze:
+    post:
+      operationId: analyzeManga
+      tags: [manga]
+      summary: Analyze manga pages using Gemini AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MangaAnalyzeInput"
+      responses:
+        "200":
+          description: Analysis result with summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MangaAnalysis"
+
+  /manga/script:
+    post:
+      operationId: generateMangaScript
+      tags: [manga]
+      summary: Generate narration script from manga pages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MangaAnalyzeInput"
+      responses:
+        "200":
+          description: Generated narration script
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MangaScript"
+
+  /manga/video-batch:
+    post:
+      operationId: generateMangaVideo
+      tags: [manga]
+      summary: Generate video from script and images
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MangaVideoInput"
+      responses:
+        "200":
+          description: Video generation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MangaVideoResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +156,103 @@ components:
       required:
         - status
 
+    MangaSearchInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+
+    MangaUrlInput:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+
+    MangaAnalyzeInput:
+      type: object
+      properties:
+        images:
+          type: array
+          items:
+            type: string
+        manga_url:
+          type: ["string", "null"]
+        language:
+          type: string
+          default: "ar"
+        psid:
+          type: ["string", "null"]
+        psidts:
+          type: ["string", "null"]
+
+    MangaVideoInput:
+      type: object
+      required: [script]
+      properties:
+        script:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScriptItem"
+        images:
+          type: array
+          items:
+            type: string
+        manga_url:
+          type: ["string", "null"]
+        language:
+          type: string
+          default: "ar"
+
+    MangaResult:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+
+    MangaChapter:
+      type: object
+      properties:
+        chapter_num:
+          type: integer
+        url:
+          type: string
+
+    MangaAnalysis:
+      type: object
+      properties:
+        summary:
+          type: string
+        pageCount:
+          type: integer
+
+    ScriptItem:
+      type: object
+      properties:
+        page:
+          type: integer
+        narration:
+          type: string
+        duration:
+          type: integer
+
+    MangaScript:
+      type: object
+      properties:
+        title:
+          type: string
+        script:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScriptItem"
+
+    MangaVideoResult:
+      type: object
+      properties:
+        video_path:
+          type: ["string", "null"]
+        error:
+          type: ["string", "null"]
