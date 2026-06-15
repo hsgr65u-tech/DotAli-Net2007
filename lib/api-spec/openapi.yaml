@@ -127,6 +127,65 @@ paths:
               schema:
                 $ref: "#/components/schemas/MangaScript"
 
+  /manga/sources:
+    get:
+      operationId: getMangaSources
+      tags: [manga]
+      summary: List all supported manga sources
+      responses:
+        "200":
+          description: Supported sources list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MangaSource"
+
+  /manga/verify-cookies:
+    post:
+      operationId: verifyGeminiCookies
+      tags: [manga]
+      summary: Verify Gemini cookies work
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CookieVerifyInput"
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CookieVerifyResult"
+
+  /manga/parse-cookies:
+    post:
+      operationId: parseCookies
+      tags: [manga]
+      summary: Parse Netscape/raw cookie text and extract important cookies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [raw]
+              properties:
+                raw:
+                  type: string
+      responses:
+        "200":
+          description: Extracted cookie values
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+
   /manga/video-batch:
     post:
       operationId: generateMangaVideo
@@ -212,14 +271,34 @@ components:
           type: string
         url:
           type: string
+        manga_id:
+          type: string
+        source:
+          type: string
+        type:
+          type: string
+        cover:
+          type: string
+        status:
+          type: string
+        lang:
+          type: string
 
     MangaChapter:
       type: object
       properties:
         chapter_num:
-          type: integer
+          type: string
         url:
           type: string
+        chapter_id:
+          type: string
+        title:
+          type: string
+        lang:
+          type: string
+        pages:
+          type: integer
 
     MangaAnalysis:
       type: object
@@ -248,6 +327,39 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ScriptItem"
+
+    MangaSource:
+      type: object
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+        types:
+          type: array
+          items:
+            type: string
+        method:
+          type: string
+
+    CookieVerifyInput:
+      type: object
+      properties:
+        psid:
+          type: string
+        psidts:
+          type: ["string", "null"]
+
+    CookieVerifyResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
 
     MangaVideoResult:
       type: object

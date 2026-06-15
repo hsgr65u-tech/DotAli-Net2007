@@ -26,7 +26,13 @@ export const SearchMangaBody = zod.object({
 
 export const SearchMangaResponseItem = zod.object({
   "title": zod.string().optional(),
-  "url": zod.string().optional()
+  "url": zod.string().optional(),
+  "manga_id": zod.string().optional(),
+  "source": zod.string().optional(),
+  "type": zod.string().optional(),
+  "cover": zod.string().optional(),
+  "status": zod.string().optional(),
+  "lang": zod.string().optional()
 })
 export const SearchMangaResponse = zod.array(SearchMangaResponseItem)
 
@@ -39,8 +45,12 @@ export const GetMangaChaptersBody = zod.object({
 })
 
 export const GetMangaChaptersResponseItem = zod.object({
-  "chapter_num": zod.number().optional(),
-  "url": zod.string().optional()
+  "chapter_num": zod.string().optional(),
+  "url": zod.string().optional(),
+  "chapter_id": zod.string().optional(),
+  "title": zod.string().optional(),
+  "lang": zod.string().optional(),
+  "pages": zod.number().optional()
 })
 export const GetMangaChaptersResponse = zod.array(GetMangaChaptersResponseItem)
 
@@ -96,6 +106,43 @@ export const GenerateMangaScriptResponse = zod.object({
   "duration": zod.number().optional()
 })).optional()
 })
+
+
+/**
+ * @summary List all supported manga sources
+ */
+export const GetMangaSourcesResponseItem = zod.object({
+  "name": zod.string().optional(),
+  "url": zod.string().optional(),
+  "types": zod.array(zod.string()).optional(),
+  "method": zod.string().optional()
+})
+export const GetMangaSourcesResponse = zod.array(GetMangaSourcesResponseItem)
+
+
+/**
+ * @summary Verify Gemini cookies work
+ */
+export const VerifyGeminiCookiesBody = zod.object({
+  "psid": zod.string().optional(),
+  "psidts": zod.string().nullish()
+})
+
+export const VerifyGeminiCookiesResponse = zod.object({
+  "valid": zod.boolean().optional(),
+  "message": zod.string().optional(),
+  "details": zod.record(zod.string(), zod.unknown()).optional()
+})
+
+
+/**
+ * @summary Parse Netscape/raw cookie text and extract important cookies
+ */
+export const ParseCookiesBody = zod.object({
+  "raw": zod.string()
+})
+
+export const ParseCookiesResponse = zod.record(zod.string(), zod.string())
 
 
 /**

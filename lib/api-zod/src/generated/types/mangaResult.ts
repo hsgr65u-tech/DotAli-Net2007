@@ -9,4 +9,10 @@
 export interface MangaResult {
   title?: string;
   url?: string;
+  manga_id?: string;
+  source?: string;
+  type?: string;
+  cover?: string;
+  status?: string;
+  lang?: string;
 }

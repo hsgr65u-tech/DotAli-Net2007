@@ -1,0 +1,3 @@
+- [MangaDex User-Agent](mangadex-user-agent.md) — MangaDex blocks `Mozilla/5.0` but accepts `Manga2Video/1.0`; use custom UA for all API calls.
+- [MangaDex Bracket Params](mangadex-params.md) — `requests.get(url, params=dict)` with bracket keys (`order[chapter]`) works because %5B encoding is accepted; manual URL building with `[]` literal returns 400.
+- [api-zod export conflict](api-zod-export.md) — Orval generates same name as both Zod schema (value) and TypeScript type; fix by not re-exporting types barrel, selectively export needed types.

@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CookieVerifyInput,
+  CookieVerifyResult,
   HealthStatus,
   MangaAnalysis,
   MangaAnalyzeInput,
@@ -27,9 +29,12 @@ import type {
   MangaResult,
   MangaScript,
   MangaSearchInput,
+  MangaSource,
   MangaUrlInput,
   MangaVideoInput,
-  MangaVideoResult
+  MangaVideoResult,
+  ParseCookies200,
+  ParseCookiesBody
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -475,6 +480,225 @@ export const useGenerateMangaScript = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getGenerateMangaScriptMutationOptions(options));
+    }
+
+export const getGetMangaSourcesUrl = () => {
+
+
+
+
+  return `/api/manga/sources`
+}
+
+/**
+ * @summary List all supported manga sources
+ */
+export const getMangaSources = async ( options?: RequestInit): Promise<MangaSource[]> => {
+
+  return customFetch<MangaSource[]>(getGetMangaSourcesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMangaSourcesQueryKey = () => {
+    return [
+    `/api/manga/sources`
+    ] as const;
+    }
+
+
+export const getGetMangaSourcesQueryOptions = <TData = Awaited<ReturnType<typeof getMangaSources>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMangaSources>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMangaSourcesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMangaSources>>> = ({ signal }) => getMangaSources({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMangaSources>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMangaSourcesQueryResult = NonNullable<Awaited<ReturnType<typeof getMangaSources>>>
+export type GetMangaSourcesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all supported manga sources
+ */
+
+export function useGetMangaSources<TData = Awaited<ReturnType<typeof getMangaSources>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMangaSources>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMangaSourcesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getVerifyGeminiCookiesUrl = () => {
+
+
+
+
+  return `/api/manga/verify-cookies`
+}
+
+/**
+ * @summary Verify Gemini cookies work
+ */
+export const verifyGeminiCookies = async (cookieVerifyInput: CookieVerifyInput, options?: RequestInit): Promise<CookieVerifyResult> => {
+
+  return customFetch<CookieVerifyResult>(getVerifyGeminiCookiesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      cookieVerifyInput,)
+  }
+);}
+
+
+
+
+export const getVerifyGeminiCookiesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyGeminiCookies>>, TError,{data: BodyType<CookieVerifyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyGeminiCookies>>, TError,{data: BodyType<CookieVerifyInput>}, TContext> => {
+
+const mutationKey = ['verifyGeminiCookies'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyGeminiCookies>>, {data: BodyType<CookieVerifyInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyGeminiCookies(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyGeminiCookiesMutationResult = NonNullable<Awaited<ReturnType<typeof verifyGeminiCookies>>>
+    export type VerifyGeminiCookiesMutationBody = BodyType<CookieVerifyInput>
+    export type VerifyGeminiCookiesMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Verify Gemini cookies work
+ */
+export const useVerifyGeminiCookies = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyGeminiCookies>>, TError,{data: BodyType<CookieVerifyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyGeminiCookies>>,
+        TError,
+        {data: BodyType<CookieVerifyInput>},
+        TContext
+      > => {
+      return useMutation(getVerifyGeminiCookiesMutationOptions(options));
+    }
+
+export const getParseCookiesUrl = () => {
+
+
+
+
+  return `/api/manga/parse-cookies`
+}
+
+/**
+ * @summary Parse Netscape/raw cookie text and extract important cookies
+ */
+export const parseCookies = async (parseCookiesBody: ParseCookiesBody, options?: RequestInit): Promise<ParseCookies200> => {
+
+  return customFetch<ParseCookies200>(getParseCookiesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      parseCookiesBody,)
+  }
+);}
+
+
+
+
+export const getParseCookiesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof parseCookies>>, TError,{data: BodyType<ParseCookiesBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof parseCookies>>, TError,{data: BodyType<ParseCookiesBody>}, TContext> => {
+
+const mutationKey = ['parseCookies'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof parseCookies>>, {data: BodyType<ParseCookiesBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  parseCookies(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ParseCookiesMutationResult = NonNullable<Awaited<ReturnType<typeof parseCookies>>>
+    export type ParseCookiesMutationBody = BodyType<ParseCookiesBody>
+    export type ParseCookiesMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Parse Netscape/raw cookie text and extract important cookies
+ */
+export const useParseCookies = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof parseCookies>>, TError,{data: BodyType<ParseCookiesBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof parseCookies>>,
+        TError,
+        {data: BodyType<ParseCookiesBody>},
+        TContext
+      > => {
+      return useMutation(getParseCookiesMutationOptions(options));
     }
 
 export const getGenerateMangaVideoUrl = () => {

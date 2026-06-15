@@ -45,11 +45,21 @@ export interface MangaVideoInput {
 export interface MangaResult {
   title?: string;
   url?: string;
+  manga_id?: string;
+  source?: string;
+  type?: string;
+  cover?: string;
+  status?: string;
+  lang?: string;
 }
 
 export interface MangaChapter {
-  chapter_num?: number;
+  chapter_num?: string;
   url?: string;
+  chapter_id?: string;
+  title?: string;
+  lang?: string;
+  pages?: number;
 }
 
 export interface MangaAnalysis {
@@ -62,10 +72,37 @@ export interface MangaScript {
   script?: ScriptItem[];
 }
 
+export interface MangaSource {
+  name?: string;
+  url?: string;
+  types?: string[];
+  method?: string;
+}
+
+export interface CookieVerifyInput {
+  psid?: string;
+  /** @nullable */
+  psidts?: string | null;
+}
+
+export type CookieVerifyResultDetails = { [key: string]: unknown };
+
+export interface CookieVerifyResult {
+  valid?: boolean;
+  message?: string;
+  details?: CookieVerifyResultDetails;
+}
+
 export interface MangaVideoResult {
   /** @nullable */
   video_path?: string | null;
   /** @nullable */
   error?: string | null;
 }
+
+export type ParseCookiesBody = {
+  raw: string;
+};
+
+export type ParseCookies200 = {[key: string]: string};
 

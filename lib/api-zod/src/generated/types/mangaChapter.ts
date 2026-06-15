@@ -7,6 +7,10 @@
  */
 
 export interface MangaChapter {
-  chapter_num?: number;
+  chapter_num?: string;
   url?: string;
+  chapter_id?: string;
+  title?: string;
+  lang?: string;
+  pages?: number;
 }
