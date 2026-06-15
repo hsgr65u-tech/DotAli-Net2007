@@ -7,7 +7,7 @@ import { AnalyzeMangaBody, SearchMangaBody, GetChaptersBody, VideoGenerateBody }
 
 const router = Router();
 
-const SCRIPTS_DIR = path.join(process.cwd(), "artifacts", "api-server");
+const SCRIPTS_DIR = process.cwd();
 
 function runPython(script: string, input: string, timeoutMs = 60000): Promise<string> {
   return new Promise((resolve, reject) => {
